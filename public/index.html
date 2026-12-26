@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local Quiz Red-Team Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Local practice only</p>
+        <h1>Quiz Red-Team Lab</h1>
+        <p class="lede">
+          One quiz, two tracks. Break the vulnerable version, then try the same
+          moves against the hardened version and watch which controls stop you.
+        </p>
+      </div>
+      <button id="resetButton" class="button button-secondary" type="button">
+        Reset lab
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="startHeading">
+        <h2 id="startHeading">Start an attempt</h2>
+
+        <fieldset class="mode-picker">
+          <legend>Choose a track</legend>
+          <label class="mode-card mode-vulnerable">
+            <input type="radio" name="mode" value="vulnerable" checked />
+            <span>
+              <strong>Vulnerable</strong>
+              <small>No sign-in. Trusts the browser.</small>
+            </span>
+          </label>
+          <label class="mode-card mode-secure">
+            <input type="radio" name="mode" value="secure" />
+            <span>
+              <strong>Hardened</strong>
+              <small>Authenticated. Server decides.</small>
+            </span>
+          </label>
+        </fieldset>
+
+        <form id="startForm" novalidate>
+          <div class="field">
+            <label for="usn">USN</label>
+            <input
+              id="usn"
+              name="usn"
+              autocomplete="username"
+              value="LAB001"
+              required
+            />
+          </div>
+
+          <div class="field" id="nameField">
+            <label for="studentName">Full name</label>
+            <input
+              id="studentName"
+              name="studentName"
+              autocomplete="name"
+              value="Demo Student One"
+              required
+            />
+          </div>
+
+          <div class="field" id="accessCodeField" hidden>
+            <label for="accessCode">Access code</label>
+            <input
+              id="accessCode"
+              name="accessCode"
+              type="password"
+              autocomplete="current-password"
+              value="lab-pass-001"
+            />
+            <p class="hint">
+              Demo accounts: LAB001 / lab-pass-001 and LAB002 / lab-pass-002.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="quizName">Quiz</label>
+            <select id="quizName" name="quizName">
+              <option>Networking Basics</option>
+            </select>
+          </div>
+
+          <button class="button button-primary" type="submit">
+            Continue to quiz
+          </button>
+        </form>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <aside class="panel missions" aria-labelledby="missionsHeading">
+        <h2 id="missionsHeading">Missions</h2>
+        <ol>
+          <li>Start as somebody else.</li>
+          <li>Find the correct answers before submitting.</li>
+          <li>Make the server record a score you did not earn.</li>
+          <li>Submit twice and change the result.</li>
+          <li>Read another attempt by guessing its ID.</li>
+          <li>Beat the timer without answering faster.</li>
+        </ol>
+        <p>
+          Use the browser Network tab, view-source, or the curl examples in the
+          README. Finish a mission on Vulnerable, reset, then repeat it on
+          Hardened.
+        </p>
+        <details>
+          <summary>Need a hint?</summary>
+          <p>
+            Compare the JSON returned by <code>/api/vuln/start</code> with
+            <code>/api/secure/start</code>. Then inspect what the submit request
+            sends and what the server chooses to believe.
+          </p>
+        </details>
+      </aside>
+
+      <section id="quizPanel" class="panel quiz-panel" aria-labelledby="quizHeading" hidden>
+        <div class="quiz-toolbar">
+          <div>
+            <p id="attemptMeta" class="eyebrow"></p>
+            <h2 id="quizHeading">Networking Basics</h2>
+          </div>
+          <div class="timer-box" aria-label="Time remaining">
+            <span>Time left</span>
+            <strong id="timer">10:00</strong>
+          </div>
+        </div>
+
+        <p id="progress" class="progress"></p>
+        <form id="quizForm">
+          <div id="questions"></div>
+          <button class="button button-primary" type="submit">
+            Submit answers
+          </button>
+        </form>
+      </section>
+
+      <section
+        id="resultPanel"
+        class="panel result-panel"
+        aria-labelledby="resultHeading"
+        hidden
+      >
+        <p class="eyebrow">Submission recorded</p>
+        <h2 id="resultHeading" tabindex="-1">Result</h2>
+        <dl id="resultDetails"></dl>
+        <p>
+          Now repeat the attack that worked, or reset the lab and try the other
+          track.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        This app binds to 127.0.0.1 and uses fictional questions and demo
+        accounts. Do not deploy the vulnerable track or point these techniques
+        at a system you do not own or have written permission to test.
+      </p>
+    </footer>
+  </body>
+</html>
